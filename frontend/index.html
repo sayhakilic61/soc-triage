@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <!-- © 2026 Sayha Kılıç. Tüm hakları saklıdır. Ayrıntı: LICENSE. -->
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SAYHA SOC · Alarm Triyaj Konsolu</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="appbar">
+    <div class="brand">
+      <div class="mark">SOC</div>
+      <div class="brand-txt">
+        <span class="brand-name">SAYHA&nbsp;SOC</span>
+        <span class="brand-sub">Güvenlik Alarm Triyaj Konsolu</span>
+      </div>
+    </div>
+    <div class="appbar-right">
+      <div class="conn"><span id="ws" class="wsdot off"></span><span id="wsLabel">Bağlanıyor…</span></div>
+      <select id="scenario" class="select" title="Senaryo"></select>
+      <button id="runBtn" class="btn-primary" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+        Alarm Üret
+      </button>
+      <button id="resetBtn" class="btn-ghost" type="button" title="Sıfırla">Sıfırla</button>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="kpis">
+      <article class="kpi">
+        <span class="eyebrow">Toplam Alarm</span>
+        <span id="kTotal" class="num">0</span>
+        <span class="foot">akış: alerts.raw → triyaj → alerts.scored</span>
+      </article>
+      <article class="kpi">
+        <span class="eyebrow">Öncelik Dağılımı</span>
+        <div class="prio-row">
+          <span class="pchip p1"><b id="kP1">0</b>P1</span>
+          <span class="pchip p2"><b id="kP2">0</b>P2</span>
+          <span class="pchip p3"><b id="kP3">0</b>P3</span>
+          <span class="pchip p4"><b id="kP4">0</b>P4</span>
+        </div>
+        <span class="foot">P1 kritik · P4 düşük</span>
+      </article>
+      <article class="kpi">
+        <span class="eyebrow">Açık Olaylar</span>
+        <span id="kInc" class="num bad">0</span>
+        <span class="foot">korelasyonla oluşan olaylar</span>
+      </article>
+      <article class="kpi">
+        <span class="eyebrow">Son Öncelik</span>
+        <div class="rc-line"><span id="lastP" class="rc mono">—</span><span id="lastPL" class="rc-label">alarm bekleniyor</span></div>
+        <span id="lastMitre" class="foot">—</span>
+      </article>
+    </section>
+
+    <section class="analysis">
+      <article class="panel gauge-panel">
+        <div class="panel-head"><h2>Son Alarm · Triyaj Skoru</h2><span id="gTag" class="tag">—</span></div>
+        <div class="gauge-body">
+          <svg id="gauge" viewBox="0 0 200 120" class="gauge">
+            <path class="g-track" d="M20 110 A 80 80 0 0 1 180 110" fill="none" />
+            <path id="gArc" class="g-arc" d="M20 110 A 80 80 0 0 1 180 110" fill="none" />
+            <text id="gScore" x="100" y="96" class="g-score">--</text>
+            <text x="100" y="112" class="g-label">TRİYAJ SKORU</text>
+          </svg>
+          <div id="gPrio" class="decision">—</div>
+          <div id="gMeta" class="g-meta">Alarm bekleniyor</div>
+        </div>
+      </article>
+
+      <article class="panel mid-panel">
+        <div class="panel-head"><h2>MITRE ATT&CK &amp; Neden?</h2><span class="tag">açıklanabilir triyaj</span></div>
+        <div class="mid-body">
+          <div id="mitreBox" class="mitre-box">
+            <div class="mitre-empty">Bir senaryo seçip “Alarm Üret”e basın.</div>
+          </div>
+          <div id="factors" class="factors"></div>
+        </div>
+      </article>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <h2>Alarm Kuyruğu (öncelik sırasıyla)</h2>
+        <span id="counts" class="tag">—</span>
+      </div>
+      <div class="table-wrap">
+        <table class="feed">
+          <thead>
+            <tr>
+              <th>Saat</th><th>Öncelik</th><th>Kaynak</th><th>İmza</th>
+              <th>Host</th><th>Varlık</th><th>MITRE</th><th class="num">Skor</th>
+            </tr>
+          </thead>
+          <tbody id="feed"><tr id="empty"><td colspan="8" class="empty">Henüz alarm yok.</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot-bar">
+    Redis Streams · consumer group · varlık kritikliği · tehdit istihbaratı (IOC) · MITRE ATT&CK · korelasyon/olay — sentetik veri
+  </footer>
+  <script src="app.js"></script>
+</body>
+</html>

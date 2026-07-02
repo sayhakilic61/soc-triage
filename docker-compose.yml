@@ -1,0 +1,65 @@
+services:
+  redis:
+    image: redis:7.2-alpine
+    container_name: soc-redis
+    restart: unless-stopped
+    command: ["redis-server", "--save", "", "--appendonly", "no"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+    mem_limit: 160m
+
+  engine:
+    build:
+      context: .
+      dockerfile: engine/Dockerfile
+    image: soc-engine
+    container_name: soc-engine
+    restart: unless-stopped
+    environment:
+      REDIS_URL: redis://redis:6379
+      STREAM_IN: alerts.raw
+      STREAM_OUT: alerts.scored
+      ENGINE_GROUP: triage
+      CORRELATION_WINDOW: "120"
+    depends_on:
+      redis:
+        condition: service_healthy
+    mem_limit: 192m
+
+  api:
+    build:
+      context: .
+      dockerfile: api/Dockerfile
+    image: soc-api
+    container_name: soc-api
+    restart: unless-stopped
+    environment:
+      REDIS_URL: redis://redis:6379
+      STREAM_IN: alerts.raw
+      STREAM_OUT: alerts.scored
+    depends_on:
+      redis:
+        condition: service_healthy
+    mem_limit: 224m
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    image: soc-frontend
+    container_name: soc-frontend
+    restart: unless-stopped
+    ports:
+      # TEK açılan host portu. Çakışma olursa .env'de SOC_PORT'u değiştirin.
+      - "${SOC_PORT:-8097}:80"
+    depends_on:
+      api:
+        condition: service_started
+    mem_limit: 64m
+
+networks:
+  default:
+    name: soc-net
